@@ -1,0 +1,51 @@
+export default {
+  candyDetail: {
+    policy: 'Policy',
+    policyDeleted: 'Policy deleted',
+    taskState: 'Run status',
+    assessment: 'Check decision',
+    actionRef: 'Related action #{id}',
+    checkedAccount: 'Account checked',
+    accountAction: 'Account action',
+    noLinkedAction: 'No linked action',
+    runWarning: {
+      timeout: 'Request timed out',
+      transport_error: 'Network error',
+      rate_limited: 'Rate limited · Cause unknown',
+      upstream_error: 'Upstream service error'
+    },
+    cacheWarning: {
+      pending: 'Cache update pending',
+      timeout: 'Cache confirmation timed out'
+    },
+    noRecorded: 'No decision was recorded at the time',
+    evidenceWindow: 'Counts toward a streak until',
+    streakExpired: 'Streak evidence expired. The recorded decision is historical.',
+    waitReport: 'Waiting for results. This view refreshes while the check runs.',
+    browse: 'Browse check history',
+    previous: 'Previous',
+    next: 'Next',
+    policyState: 'Policy · {state}',
+    actionVersion: 'Action version {version}',
+    scope: 'Action scope',
+    addedDestination: 'This move added the destination membership.',
+    existingDestination: 'The account already belonged to the destination group.',
+    removeAdded: 'Automatic recovery removes only this new membership and restores the source membership.',
+    keepExisting: 'Automatic recovery keeps the existing destination membership and restores the source membership.',
+    unknownDestination: 'The prior destination membership could not be verified. Review the group memberships.',
+    recovery: 'Retests and recovery',
+    retestProgress: 'Retest passes {count} / {required}',
+    currentRetests: 'Current streak · {count} / {required}',
+    nextPassHint: 'While the policy is on, paused or moved accounts are retested on schedule. The first full pass restores the account while preserving manual changes.',
+    streakHint: 'While the policy is on, paused or moved accounts are retested on schedule. After {count} consecutive passes, the account is restored automatically while preserving manual changes.',
+    manualHint: 'While the policy is on, paused or moved accounts are retested on schedule until an administrator takes over. Passing a retest does not restore the account automatically.',
+    manualProgress: 'Retests continue. Manual recovery required.',
+    manualRun: 'This retest cannot trigger automatic recovery.',
+    policyStopped: 'Automatic retests and recovery are on hold. The action remains in effect.',
+    incompleteEvidence: 'Some checks that triggered this action have expired or are unavailable. Only verifiable records are shown.',
+    triggerEvidence: 'Checks that triggered the action',
+    recoveryEvidence: 'Retests used for recovery',
+    evidenceUnavailable: 'No verified records are available. They may have expired or be outside your access.',
+    authorization: 'Authorization and validity'
+  }
+}

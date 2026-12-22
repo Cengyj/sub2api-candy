@@ -1,0 +1,153 @@
+# Isolated development only. Supply --env-file from outside the build context.
+services:
+  app:
+    image: ${CANDY_IMAGE:?use a dedicated local image tag}
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      args:
+        VERSION: "0.2.30"
+        COMMIT: ${CANDY_COMMIT:?identify the local revision}
+    pull_policy: never
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    # Docker does not publish ports for an internal-only network. The startup
+    # shell removes the ingress default route before the stock entrypoint drops
+    # root and all effective capabilities. No host or global firewall changes.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID, NET_ADMIN]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if ip route | grep -q '^default '; then ip route del default; fi
+        if ip route | grep -q '^default '; then exit 1; fi
+        exec /app/docker-entrypoint.sh /app/sub2api
+    dns: 127.0.0.1
+    ports:
+      - "127.0.0.1:${CANDY_PORT:-18080}:8080"
+    networks: [ingress, sandbox]
+    volumes:
+      - app_data:/app/data
+    environment:
+      AUTO_SETUP: "true"
+      RUN_MODE: standard
+      # Empty by default. Only this isolated lab may attest to its own fleet.
+      CANDY_MONITOR_EXPECTED_REPLICAS: ${CANDY_MONITOR_EXPECTED_REPLICAS:-}
+      CANDY_MONITOR_FLEET_ATTESTED: ${CANDY_MONITOR_FLEET_ATTESTED:-false}
+      CANDY_MONITOR_GUARDED_GROUP_IDS: ${CANDY_MONITOR_GUARDED_GROUP_IDS:-}
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8080"
+      SERVER_MODE: release
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_DBNAME: candy
+      DATABASE_USER: candy
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      DATABASE_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?required}
+      TOKEN_REFRESH_ENABLED: "false"
+      OPS_ENABLED: "false"
+      OPS_AGGREGATION_ENABLED: "false"
+      OPS_CLEANUP_ENABLED: "false"
+      DASHBOARD_AGGREGATION_ENABLED: "false"
+      USAGE_CLEANUP_ENABLED: "false"
+      GATEWAY_CN_PROVIDERS_BALANCE_CHECK_ENABLED: "false"
+      PRICING_REMOTE_URL: " "
+      PRICING_HASH_URL: " "
+      TZ: Asia/Shanghai
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mock:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    networks: [sandbox]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: candy
+      POSTGRES_USER: candy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      TZ: Asia/Shanghai
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "candy", "-d", "candy"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  redis:
+    image: redis:8.4-alpine
+    restart: unless-stopped
+    networks: [sandbox]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?required}
+    # Keep the generated hex password out of arguments and logs.
+    command: ["/bin/sh", "-ec", "printf 'requirepass %s\\nappendonly yes\\n' \"$$REDISCLI_AUTH\" | exec /usr/local/bin/docker-entrypoint.sh redis-server -"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  mock:
+    image: ${CANDY_MOCK_IMAGE:?use a dedicated mock image tag}
+    build:
+      context: .
+      dockerfile: Dockerfile.mock
+    pull_policy: never
+    restart: unless-stopped
+    networks:
+      sandbox:
+        aliases: [relay-a.test, relay-b.test, relay-c.test]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CANDY_PRIMARY_KEY: ${CANDY_PRIMARY_KEY:?required}
+      CANDY_SECONDARY_KEY: ${CANDY_SECONDARY_KEY:?required}
+      CANDY_TERTIARY_KEY: ${CANDY_TERTIARY_KEY:-}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:8081/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+networks:
+  sandbox:
+    internal: true
+  ingress:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+
+volumes:
+  app_data:
+  postgres_data:
+  redis_data:

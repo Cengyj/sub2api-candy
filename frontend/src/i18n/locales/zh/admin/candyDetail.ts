@@ -1,0 +1,51 @@
+export default {
+  candyDetail: {
+    policy: '策略',
+    policyDeleted: '策略已删除',
+    taskState: '执行状态',
+    assessment: '巡检判定',
+    actionRef: '关联处置 #{id}',
+    checkedAccount: '检测账号',
+    accountAction: '账号处置',
+    noLinkedAction: '无关联处置',
+    runWarning: {
+      timeout: '请求超时',
+      transport_error: '网络连接异常',
+      rate_limited: '请求受到限流，原因未确认',
+      upstream_error: '上游服务异常'
+    },
+    cacheWarning: {
+      pending: '等待缓存确认',
+      timeout: '缓存确认超时'
+    },
+    noRecorded: '未记录当时的判定',
+    evidenceWindow: '计数证据有效期至',
+    streakExpired: '计数证据已过期，仅保留历史判定',
+    waitReport: '正在等待检测结果，运行期间会自动刷新。',
+    browse: '浏览检测记录',
+    previous: '上一条',
+    next: '下一条',
+    policyState: '策略{state}',
+    actionVersion: '处置版本 {version}',
+    scope: '处置范围',
+    addedDestination: '本次移组新增了目标组绑定。',
+    existingDestination: '账号原本已在目标组。',
+    removeAdded: '自动恢复时只撤销本次新增的绑定，并恢复来源组。',
+    keepExisting: '自动恢复时保留原有目标组绑定，并恢复来源组。',
+    unknownDestination: '无法核实移组前账号是否已在目标组，请核对分组关系。',
+    recovery: '复测与恢复',
+    retestProgress: '复测连续通过 {count} / {required} 次',
+    currentRetests: '当前有效计数 · {count} / {required}',
+    nextPassHint: '策略开启时，暂停或移组后仍会定时复测。首次完整通过后自动恢复，并保留管理员手动改动。',
+    streakHint: '策略开启时，暂停或移组后仍会定时复测。连续 {count} 次通过后自动恢复，并保留管理员手动改动。',
+    manualHint: '策略开启时，暂停或移组后仍会定时复测，直到管理员接管。即使复测通过也不会自动恢复。',
+    manualProgress: '继续定向复测，需人工恢复',
+    manualRun: '本次复测不触发自动恢复',
+    policyStopped: '当前不会自动复测或恢复。已执行的处置仍然保留。',
+    incompleteEvidence: '部分触发记录已过期或不可见。这里只列出仍可核实的记录。',
+    triggerEvidence: '触发处置的检测记录',
+    recoveryEvidence: '用于恢复判定的复测记录',
+    evidenceUnavailable: '暂无可核实的关联记录，记录可能已过期或无权查看。',
+    authorization: '授权范围与有效期'
+  }
+}

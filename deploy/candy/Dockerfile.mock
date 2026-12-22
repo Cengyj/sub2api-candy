@@ -1,0 +1,5 @@
+FROM python:3.13-alpine
+WORKDIR /mock
+COPY --chmod=0444 mock.py ./
+USER 65534:65534
+CMD ["python3", "-B", "mock.py", "serve"]

@@ -1,0 +1,155 @@
+/* Keep the table proportional to its own panel, even while the navigation
+   rail changes width. The action cell participates in normal layout. */
+.monitor-desk .text-link {
+  @apply rounded font-medium text-primary-700 hover:text-primary-900 hover:underline dark:text-primary-300 dark:hover:text-primary-100;
+}
+.monitor-desk button:focus-visible {
+  @apply outline outline-2 outline-offset-1 outline-primary-500;
+}
+.monitor-table {
+  @apply w-full table-fixed border-separate border-spacing-0 text-left text-[13px] leading-5 text-gray-800 dark:text-dark-100;
+  overflow-wrap: anywhere;
+}
+.monitor-table .when { width: 14%; }
+.monitor-table .who { width: 25%; }
+.monitor-table .result { width: 25%; }
+.monitor-table .link { width: 88px; }
+.monitor-table th {
+  @apply sticky top-0 z-[1] border-y border-gray-100 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-600 dark:border-dark-700 dark:bg-dark-900 dark:text-dark-300;
+}
+.monitor-table td { @apply border-b border-gray-100 px-3 py-2.5 align-top dark:border-dark-700; }
+.monitor-table :is(td, th):first-child { @apply pl-4; }
+@container monitor-list (min-width: 590.01px) {
+  .monitor-table tr:hover td { @apply bg-gray-50/60 dark:bg-dark-700/30; }
+}
+.monitor-table .secondary, .monitor-table .note {
+  @apply mt-0.5 block text-xs leading-[1.125rem] text-gray-600 dark:text-dark-300;
+}
+.monitor-table .model { @apply inline-block max-w-full truncate align-bottom; }
+.monitor-table .note { @apply text-amber-800 dark:text-amber-200; }
+.monitor-table .primary-copy { @apply font-medium; }
+.monitor-table .time-cell { @apply text-xs tabular-nums; }
+.monitor-table .time-cell strong { @apply whitespace-nowrap text-[13px] font-medium; }
+.monitor-table .who-link, .monitor-table .policy-link { @apply block max-w-full rounded text-left hover:text-primary-700 hover:underline dark:hover:text-primary-200; }
+.monitor-table .who-link { @apply flex min-w-0 items-start gap-1 font-semibold; }
+.monitor-table .who-link .user-name { @apply min-w-0 line-clamp-2; }
+.monitor-table .who-link .id { @apply inline-flex shrink-0 items-center gap-0.5 leading-5; }
+.monitor-table .policy-link { @apply mt-0.5 text-xs leading-[1.125rem] text-gray-600 dark:text-dark-300; }
+.monitor-table .name, .monitor-table .policy-link {
+  @apply line-clamp-2;
+  overflow-wrap: anywhere;
+}
+.monitor-table .id { @apply whitespace-nowrap text-xs font-normal text-gray-500 dark:text-dark-400; }
+.monitor-table .text-link { @apply mt-1 text-xs; }
+.monitor-table .detail-cell { @apply text-right align-middle; }
+.monitor-table .detail-link {
+  @apply inline-flex min-h-8 items-center justify-center gap-0.5 whitespace-nowrap rounded-md px-1.5 text-xs font-medium text-primary-700 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-900/30;
+}
+@container monitor-list (max-width: 735px) {
+  .monitor-table th, .monitor-table td { @apply px-2; }
+  .monitor-table :is(td, th):first-child { @apply pl-3; }
+  .monitor-table .when { width: 88px; }
+  .monitor-table .who { width: 23%; }
+  .monitor-table .result { width: 26%; }
+  .monitor-table .link { width: 78px; }
+  .monitor-table .detail-link { @apply px-0.5; }
+}
+@container monitor-list (max-width: 590px) {
+  .monitor-table, .monitor-table tbody { @apply block; }
+  .monitor-table thead { @apply sr-only block; }
+  .monitor-table thead tr, .monitor-table thead th { @apply block w-px border-none p-0; }
+  .monitor-table colgroup { display: none; }
+  .monitor-table tbody tr {
+    @apply grid grid-cols-2 gap-x-4 gap-y-2 border-b border-gray-100 px-3.5 py-3 dark:border-dark-700;
+  }
+  .monitor-table tbody tr:hover { @apply bg-gray-50/60 dark:bg-dark-700/30; }
+  .monitor-table tbody tr > td, .monitor-table tbody tr > td:first-child { @apply block min-w-0 border-none p-0; }
+  .monitor-table .time-cell { @apply col-start-2 row-start-1 text-right; }
+  .monitor-table .time-cell .secondary { @apply inline-block pl-1; }
+  .monitor-table .time-cell time { @apply block; }
+  .monitor-table .account-cell { @apply col-start-1 row-start-1; }
+  .monitor-table tbody tr > .detail-cell { @apply col-span-2 flex justify-end; }
+  .monitor-table .detail-link { @apply -my-1 px-1; }
+  .monitor-table .account-cell { @apply max-w-full; }
+  .monitor-table .time-cell .secondary { @apply whitespace-nowrap; }
+  .monitor-table [data-label]::before {
+    content: attr(data-label);
+    @apply mb-1 block text-xs text-gray-500 dark:text-dark-400;
+  }
+}
+
+.monitor-table tr.open td, .monitor-table tr.record-context td { @apply bg-primary-50/50 dark:bg-primary-900/10; }
+.monitor-table tr.record-context td { @apply border-b border-primary-100 dark:border-primary-900; }
+
+/* History has a compact two-line summary. Keep the account and policy IDs
+   readable even when a long name needs to be opened to see it in full. */
+.record-table th {
+  @apply bg-white text-gray-500 dark:bg-dark-800 dark:text-dark-300;
+}
+.record-table .who-link .user-name { @apply block truncate; }
+.record-table .who-link { @apply items-center; }
+.record-table .policy-link, .record-table .archived { @apply flex min-w-0 items-center gap-1; }
+.record-table .policy-link .id { @apply shrink-0; }
+.record-table .secondary, .record-table .policy-link { @apply text-gray-500 dark:text-dark-300; }
+.record-table .check-cell .mark, .record-table .decision-cell .mark { @apply py-px; }
+.record-table.run-history .check-cell .mark {
+  @apply gap-1.5 bg-transparent p-0 leading-5 tabular-nums dark:bg-transparent;
+  vertical-align: top;
+}
+.record-table.run-history .check-cell .mark.badge-success { @apply text-emerald-700 dark:text-emerald-300; }
+.record-table.run-history .check-cell .mark.miss { @apply text-rose-600 dark:text-rose-300; }
+.record-table .decision-cell { @apply text-xs; }
+.record-table .linked-action {
+  @apply inline-flex max-w-full items-center gap-1 rounded-md font-medium text-gray-600 hover:text-primary-700 hover:underline dark:text-dark-300 dark:hover:text-primary-200;
+}
+.record-table .unlinked-action {
+  @apply inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-2 py-0.5 font-medium leading-[1.125rem] text-gray-600 dark:bg-dark-700 dark:text-dark-200;
+}
+.record-table .unlinked-action::before {
+  content: '';
+  @apply h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400 dark:bg-dark-400;
+}
+.record-table .detail-link {
+  @apply gap-1 font-normal text-gray-500 hover:text-primary-700 dark:text-dark-300 dark:hover:text-primary-200;
+}
+.record-table .detail-link svg { @apply h-4 w-4; }
+.record-table .recovery { @apply flex items-center gap-1 font-medium tabular-nums; }
+.record-table tr.record-context .text-link { @apply mt-0; }
+@container monitor-list (min-width: 590.01px) {
+  .record-table th { @apply py-2.5 leading-5; }
+  .record-table td { @apply py-4 align-middle text-xs leading-5; }
+  .record-table .when { width: 16%; }
+  .record-table .who { width: 24%; }
+  .record-table .result { width: 22%; }
+  .record-table.run-history .who { width: 21%; }
+  .record-table.run-history .result { width: 18%; }
+  .record-table .link { width: 94px; }
+  .record-table .time-cell strong { @apply text-xs; }
+  .record-table .time-cell .secondary { @apply whitespace-nowrap; }
+  .record-table .secondary, .record-table .policy-link, .record-table .note {
+    @apply mt-1.5 text-[11px] leading-4;
+  }
+  .record-table .id { @apply text-[11px]; }
+  .record-table .decision-cell .mark, .record-table .unlinked-action {
+    @apply py-1 text-[11px] leading-4;
+  }
+  .record-table .detail-cell { @apply text-center; }
+}
+@container monitor-list (min-width: 590.01px) and (max-width: 735px) {
+  .record-table .when { width: 94px; }
+  .record-table .who { width: 26%; }
+  .record-table.run-history .who { width: 24%; }
+  .record-table.run-history .result { width: 20%; }
+  .record-table .link { width: 78px; }
+  .record-table td { @apply py-3.5; }
+}
+@container monitor-list (max-width: 590px) {
+  .monitor-table tr.record-context, .monitor-table tr.open { @apply bg-primary-50/50 dark:bg-primary-900/10; }
+  .monitor-table tbody tr.open td, .monitor-table tbody tr.record-context td { @apply bg-transparent dark:bg-transparent; }
+  .monitor-table tbody tr.record-context > td { @apply col-span-2; }
+  .record-table .linked-action { @apply min-h-7; }
+  .record-table .time-cell .secondary { @apply block; }
+  .record-table .check-cell .note, .record-table .check-cell .secondary { white-space: normal; }
+  .record-table tbody tr.open { @apply border-b-0; }
+  .record-table tbody tr.record-context { @apply pt-0; }
+}

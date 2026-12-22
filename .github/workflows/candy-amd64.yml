@@ -1,0 +1,99 @@
+name: Debian 13 · Linux amd64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candy-amd64-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 编译并验证 Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: '0'
+      GOOS: linux
+      GOARCH: amd64
+      GOAMD64: v1
+      GOMAXPROCS: '2'
+      GOMEMLIMIT: 4200MiB
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: 编译前端并校验语言包
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+          test -s ../backend/internal/web/dist/index.html
+      - name: 编译内嵌前端的静态二进制
+        working-directory: backend
+        run: |
+          test "$(uname -m)" = x86_64
+          version="$(tr -d '[:space:]' < cmd/server/VERSION)"
+          stamp="$(date -u +%FT%TZ)"
+          go build -mod=readonly -tags embed -trimpath \
+            -ldflags="-s -w -X main.Version=$version -X main.Commit=$GITHUB_SHA -X main.Date=$stamp -X main.BuildType=release" \
+            -o ../sub2api ./cmd/server
+          go mod verify
+          file ../sub2api | grep -E 'x86-64.*statically linked'
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "REVISION=${GITHUB_SHA:0:12}" >> "$GITHUB_ENV"
+      - name: 在 Debian 13 中校验版本、架构及提交
+        run: |
+          docker run --rm --platform linux/amd64 --network none --read-only \
+            -v "$PWD/sub2api:/usr/local/bin/sub2api:ro" debian:13-slim \
+            sh -ec 'test "$(dpkg --print-architecture)" = amd64 && grep -q "^13" /etc/debian_version && sub2api -version' \
+            2>&1 | tee "$RUNNER_TEMP/version.log"
+          grep -F "$GITHUB_SHA" "$RUNNER_TEMP/version.log"
+          mkdir -p output
+          tar -czf output/sub2api-linux-amd64.tar.gz sub2api LICENSE -C backend resources
+      - name: 打包 Docker 镜像并校验运行环境
+        run: |
+          image="sub2api-candy:$REVISION"
+          docker build --platform linux/amd64 -t "$image" -f Dockerfile.goreleaser \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" .
+          test "$(docker image inspect "$image" --format '{{.Os}}/{{.Architecture}}')" = linux/amd64
+          docker run --rm --network none "$image" -version 2>&1 | grep -F "$GITHUB_SHA"
+          docker run --rm --network none "$image" pg_dump --version
+          docker run --rm --network none "$image" psql --version
+          docker save "$image" | gzip -1 > output/sub2api-docker-amd64.tar.gz
+          gzip -t output/sub2api-docker-amd64.tar.gz
+          cd output
+          printf 'version=%s\ncommit=%s\nimage=%s\nplatform=linux/amd64\n' "$VERSION" "$GITHUB_SHA" "$image" > BUILD.txt
+          sha256sum *.tar.gz BUILD.txt > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          cat BUILD.txt SHA256SUMS
+      - name: 上传私有构建产物
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sub2api-debian13-amd64-${{ github.sha }}
+          path: output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
