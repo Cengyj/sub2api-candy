@@ -89,7 +89,7 @@ jobs:
           sha256sum *.tar.gz BUILD.txt > SHA256SUMS
           sha256sum --check SHA256SUMS
           cat BUILD.txt SHA256SUMS
-      - name: 上传私有构建产物
+      - name: 上传构建产物
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: sub2api-debian13-amd64-${{ github.sha }}
@@ -97,3 +97,48 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
+
+  publish:
+    name: 发行已校验的 amd64 镜像
+    needs: build
+    if: github.repository == 'Cengyj/sub2api-candy' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      packages: write
+      actions: read
+    steps:
+      - name: 取回当前构建并校验
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "sub2api-debian13-amd64-$GITHUB_SHA"
+          sha256sum --check SHA256SUMS
+          grep -Fx "commit=$GITHUB_SHA" BUILD.txt
+          docker load -i sub2api-docker-amd64.tar.gz
+          image="sub2api-candy:${GITHUB_SHA:0:12}"
+          test "$(docker inspect --type image "$image" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$GITHUB_SHA"
+          echo "REVISION=${GITHUB_SHA:0:12}" >> "$GITHUB_ENV"
+      - name: 发布版本化安装包
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="amd64-$REVISION"
+          if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Sub2API · Linux amd64 · $REVISION" --notes "Debian 13 x86_64 · Docker 镜像及内嵌前端的二进制，校验文件见 SHA256SUMS。" \
+              BUILD.txt SHA256SUMS sub2api-linux-amd64.tar.gz sub2api-docker-amd64.tar.gz
+          fi
+      - name: 推送到 GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          registry="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "sub2api-candy:$REVISION" "$registry:$REVISION"
+          docker push "$registry:$REVISION"
+          docker logout ghcr.io
